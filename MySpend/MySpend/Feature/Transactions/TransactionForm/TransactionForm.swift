@@ -44,7 +44,7 @@ struct TransactionForm: View {
                 
                 HStack {
                     Button {
-                        feedbackTrigger += 1
+                        applyFeedbackTrigger()
                         transaction.favorite.toggle()
                     } label: {
                         Image(systemName: transaction.favorite ? ConstantSystemImage.favoriteFill : ConstantSystemImage.favorite)
@@ -83,6 +83,7 @@ struct TransactionForm: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                             .padding(ConstantViews.highSpacing)
+                            .padding(.trailing, ConstantViews.highSpacing)
                         }
                         .buttonStyle(.plain)
                         .overlay {
@@ -141,6 +142,7 @@ struct TransactionForm: View {
                                 Image.calendar
                             }
                             .padding(ConstantViews.highSpacing)
+                            .padding(.trailing, ConstantViews.mediumSpacing)
                         }
                         .buttonStyle(.plain)
                         .background {
@@ -192,6 +194,7 @@ struct TransactionForm: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                             .padding(ConstantViews.highSpacing)
+                            .padding(.trailing, ConstantViews.highSpacing)
                         }
                         .buttonStyle(.plain)
                         .overlay {
@@ -207,11 +210,11 @@ struct TransactionForm: View {
                 
                 TransactionNumberPad(
                     onDigit: { digit in
-                        feedbackTrigger += 1
+                        applyFeedbackTrigger()
                         amountString = onChangeAmount(amountString + digit)
                         
                     }, onDecimal: {
-                        feedbackTrigger += 1
+                        applyFeedbackTrigger()
                         
                         let separator = CurrencyConstant.localDecimalSeparator
                         guard !amountString.contains(separator) else { return }
@@ -219,15 +222,14 @@ struct TransactionForm: View {
                         amountString = onChangeAmount(amountString + separator)
                         
                     }, onErase: {
-                        feedbackTrigger += 1
-                        
+                        applyFeedbackTrigger()
                         guard !amountString.isEmpty else { return }
                         
                         amountString.removeLast()
                         amountString = onChangeAmount(amountString)
                         
                     }, onClear: {
-                        feedbackTrigger += 1
+                        applyFeedbackTrigger()
                         amountString = ""
                     },
                     onConfirm: onConfirm,
@@ -320,6 +322,10 @@ struct TransactionForm: View {
         }
         
         return formattedInteger + decimalSeparator + decimalPart
+    }
+    
+    private func applyFeedbackTrigger() {
+        feedbackTrigger += 1
     }
 }
 

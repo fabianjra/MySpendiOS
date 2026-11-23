@@ -46,7 +46,7 @@ struct TransactionNumberPad: View {
                     Text(CurrencyConstant.localDecimalSeparator)
                 }
 
-                numberButton("0")
+                numberButton(Int.zero.description)
 
                 actionButton {
                     onErase()
