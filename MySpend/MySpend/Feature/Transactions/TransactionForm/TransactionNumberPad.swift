@@ -24,8 +24,10 @@ struct TransactionNumberPad: View {
         ["7", "8", "9"]
     ]
     
-    private let numberButtonHeight: CGFloat = 50
     private let actionButtonHeight: CGFloat = 35
+    
+    @State private var eraseTask: Task<Void, Never>?
+    @State private var isErasing = false
 
     var body: some View {
         VStack {
@@ -40,26 +42,41 @@ struct TransactionNumberPad: View {
 
             HStack {
                 
-                actionButton {
+                Button {
                     onDecimal()
                 } label: {
                     Text(CurrencyConstant.localDecimalSeparator)
+                        .modifier(NumberPadButtonStyle())
                 }
-
+                .buttonStyle(.plain)
+                
+                
                 numberButton(Int.zero.description)
-
-                actionButton {
-                    onErase()
-                } label: {
-                    Image(systemName: ConstantSystemImage.padDelete)
-                }
+                
+                
+                Image(systemName: ConstantSystemImage.padDelete)
+                    .modifier(NumberPadButtonStyle())
+                    .onLongPressGesture(minimumDuration: 0, maximumDistance: 50, pressing: { pressing in
+                        if pressing {
+                            startErasing()
+                        } else {
+                            stopErasing()
+                        }
+                    }, perform: {})
+                    .simultaneousGesture(
+                        TapGesture().onEnded {
+                            if !isErasing {
+                                onErase()
+                            }
+                            isErasing = false
+                        }
+                    )
             }
 
             HStack {
                 
                 if let onDelete {
                     Button(action: onDelete) {
-                        //Label(.alertOptionDelete, systemImage: )
                         Text(.alertOptionDelete)
                             .frame(maxWidth: .infinity)
                             .frame(height: actionButtonHeight)
@@ -85,6 +102,9 @@ struct TransactionNumberPad: View {
                 .buttonStyle(.glassProminent)
             }
         }
+        .onDisappear {
+            stopErasing()
+        }
     }
 
     private func numberButton(_ digit: String) -> some View {
@@ -92,27 +112,49 @@ struct TransactionNumberPad: View {
             onDigit(digit)
         } label: {
             Text(digit)
-                .font(.title.bold())
+                .modifier(NumberPadButtonStyle(font: .title.bold()))
+        }
+        .buttonStyle(.plain)
+    }
+    
+    private struct NumberPadButtonStyle: ViewModifier {
+        var font = Font.title2
+        let numberButtonHeight: CGFloat = 50.0
+        
+        func body(content: Content) -> some View {
+            content
+                .font(font)
                 .frame(maxWidth: .infinity)
                 .frame(height: numberButtonHeight)
                 .contentShape(Rectangle())
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
         }
-        //.buttonStyle(.glass)
-        //.contentShape(RoundedRectangle(cornerRadius: 20))
-        .buttonStyle(.plain)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
+    }
+    
+    //@MainActor
+    private func startErasing() {
+        guard eraseTask == nil else { return }
+
+        isErasing = false
+
+        eraseTask = Task {
+            try? await Task.sleep(for: .milliseconds(400))
+
+            guard !Task.isCancelled else { return }
+
+            isErasing = true
+
+            while !Task.isCancelled {
+                onErase()
+                try? await Task.sleep(for: .milliseconds(80))
+            }
+        }
     }
 
-    private func actionButton<Content: View>(action: @escaping () -> Void, @ViewBuilder label: () -> Content) -> some View {
-        Button(action: action) {
-            label()
-                .font(.title2)
-                .frame(maxWidth: .infinity)
-                .frame(height: numberButtonHeight)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 20))
+    //@MainActor
+    private func stopErasing() {
+        eraseTask?.cancel()
+        eraseTask = nil
     }
 }
 

@@ -267,8 +267,7 @@ struct TransactionForm: View {
                 }
             }
             
-            .sensoryFeedback(.selection, trigger: feedbackTrigger)
-            
+            .sensoryFeedback(.impact(weight: .heavy), trigger: feedbackTrigger)
             .frame(width: geometry.size.width, height: geometry.size.height)
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
