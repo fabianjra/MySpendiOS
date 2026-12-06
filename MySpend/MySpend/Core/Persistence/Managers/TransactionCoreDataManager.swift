@@ -185,12 +185,12 @@ struct TransactionCoreDataManager {
         }
     }
     
-    func delete(at offsets: IndexSet, from items: [TransactionModel]) async throws {
-        for offset in offsets {
-            let model = items[offset]
-            try await delete(model)
-        }
-    }
+//    func delete(at offsets: IndexSet, from items: [TransactionModel]) async throws {
+//        for offset in offsets {
+//            let model = items[offset]
+//            try await delete(model)
+//        }
+//    }
     
     /**
      Deletes all `Transaction` entities whose **id** matches the models supplied.
