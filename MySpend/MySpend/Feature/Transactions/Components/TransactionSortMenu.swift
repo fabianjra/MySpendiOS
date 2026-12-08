@@ -55,8 +55,14 @@ struct TransactionSortMenu: View {
 }
 
 #Preview {
-    @Previewable @State var manager = TransactionManager(viewContext: MockDataType.normal.viewContext)
+    
+    @Previewable @State var dependencies = {
+        let viewContext = MockDataType.normal.viewContext
+        let observer = CoreDataObserver(viewContext: viewContext)
+        
+        return TransactionManager(viewContext: viewContext, coreDataObserver: observer)
+    }()
     
     TransactionSortMenu()
-        .environment(manager)
+        .environment(dependencies)
 }

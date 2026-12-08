@@ -98,9 +98,11 @@ struct UpdateTransactionView: View {
 
 private struct PreviewWrapper: View {
     init(_ mockDataType: MockDataType = .normal, isFilterActive: Bool = false) {
-        _manager = State(initialValue: TransactionManager(viewContext: mockDataType.viewContext))
-        _accountManager = State(initialValue: AccountManager(viewContext: mockDataType.viewContext))
-        _categoryManager = State(initialValue: CategoryManager(viewContext: mockDataType.viewContext))
+        let coreDataObserver = CoreDataObserver(viewContext: mockDataType.viewContext)
+        
+        _manager = State(initialValue: TransactionManager(viewContext: mockDataType.viewContext, coreDataObserver: coreDataObserver))
+        _accountManager = State(initialValue: AccountManager(viewContext: mockDataType.viewContext, coreDataObserver: coreDataObserver))
+        _categoryManager = State(initialValue: CategoryManager(viewContext: mockDataType.viewContext, coreDataObserver: coreDataObserver))
     }
     
     @State var manager: TransactionManager

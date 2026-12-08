@@ -68,9 +68,14 @@ struct CreateCategoryView: View {
 
 #Preview(Previews.localeES_CR) {
     
-    @Previewable @State var manager = CategoryManager(viewContext: MockDataType.normal.viewContext)
-    @Previewable @State var type = CategoryType.expense
+    @Previewable @State var dependencies = {
+        let viewContext = MockDataType.normal.viewContext
+        let observer = CoreDataObserver(viewContext: viewContext)
+        
+        return CategoryManager(viewContext: viewContext, coreDataObserver: observer)
+    }()
     
+    @Previewable @State var type = CategoryType.expense
     @Previewable @State var createdCategory: CategoryModel?
     
     NavigationStack {
@@ -78,6 +83,6 @@ struct CreateCategoryView: View {
             createdCategory = category
         }
     }
-    .environment(manager)
+    .environment(dependencies)
     .environment(\.locale, .init(identifier: Previews.localeES_CR))
 }

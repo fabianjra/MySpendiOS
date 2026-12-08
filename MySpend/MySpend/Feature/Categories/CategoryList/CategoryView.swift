@@ -262,7 +262,9 @@ struct CategoryView: View {
 
 private struct previewWrapper: View {
     init(_ mockDataType: MockDataType = .normal) {
-        _manager = State(initialValue: CategoryManager(viewContext: mockDataType.viewContext))
+        let coreDataObserver = CoreDataObserver(viewContext: mockDataType.viewContext)
+        
+        _manager = State(initialValue: CategoryManager(viewContext: mockDataType.viewContext, coreDataObserver: coreDataObserver))
     }
     
     @State var manager: CategoryManager

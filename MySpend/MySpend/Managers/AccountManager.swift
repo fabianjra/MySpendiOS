@@ -19,10 +19,10 @@ final class AccountManager {
     
     // MARK: OBSERVABLES
     
-    private var viewContextObserver: AnyCancellable?
+    private var observer: AnyCancellable?
     private let viewContext: NSManagedObjectContext
     
-    init(viewContext: NSManagedObjectContext) {
+    init(viewContext: NSManagedObjectContext, coreDataObserver: CoreDataObserver) {
         self.viewContext = viewContext
         self.coreDataManager = AccountCoreDataManager(viewContext)
         
@@ -30,7 +30,13 @@ final class AccountManager {
             await refreshAccounts()
         }
         
-        startObserveViewContextChanges()
+        observer = coreDataObserver.changes
+            .filter { $0.contains(Account.entityName) }
+            .sink { [weak self] _ in
+                Task { @MainActor in
+                    await self?.refreshAccounts()
+                }
+            }
     }
     
     private func refreshAccounts() async {
@@ -42,21 +48,6 @@ final class AccountManager {
         } catch {
             Logger.exception(error, type: .CoreData)
         }
-    }
-    
-    private func startObserveViewContextChanges() {
-        guard viewContextObserver == nil else { return } // Evita suscribirse dos veces
-        
-        viewContextObserver = NotificationCenter.default
-            .publisher(for: .NSManagedObjectContextObjectsDidChange, object: viewContext)
-            .debounce(for: .milliseconds(100), scheduler: RunLoop.main) // Evita multiples llamados
-        //.receive(on: DispatchQueue.main) // Redundante: Se puede omitir. Con el debounce sobre RunLoop.main ya garantizas que el sink se ejecute en el hilo principal.
-            .sink { [weak self] _ in
-                
-                Task { @MainActor in
-                    await self?.refreshAccounts()
-                }
-            }
     }
     
     

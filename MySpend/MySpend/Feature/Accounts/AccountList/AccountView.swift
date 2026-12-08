@@ -263,7 +263,8 @@ private struct previewWrapper: View {
     init(_ mockDataType: MockDataType = .normal) {
         UserDefaultsManager.defaultAccountID = MockCDConstants.mainAccountID
         
-        _manager = State(initialValue: AccountManager(viewContext: mockDataType.viewContext))
+        let coreDataObserver = CoreDataObserver(viewContext: mockDataType.viewContext)
+        _manager = State(initialValue: AccountManager(viewContext: mockDataType.viewContext, coreDataObserver: coreDataObserver))
     }
     
     @State var manager: AccountManager

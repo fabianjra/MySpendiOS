@@ -86,7 +86,16 @@ struct UpdateCategoryView: View {
 
 private struct PreviewWrapper: View {
 
-    @State var categoryManager = CategoryManager(viewContext: MockDataType.normal.viewContext)
+    init() {
+        let viewContext = MockDataType.normal.viewContext
+        self.coreDataObserver = CoreDataObserver(viewContext: viewContext)
+
+        _categoryManager = State(initialValue: CategoryManager(viewContext: viewContext, coreDataObserver: coreDataObserver))
+    }
+    
+    private let coreDataObserver: CoreDataObserver
+    @State var categoryManager: CategoryManager
+    
     @State var category = CategoryModel()
     @State var isPresented = false
     

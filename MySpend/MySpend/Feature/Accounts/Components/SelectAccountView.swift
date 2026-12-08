@@ -83,16 +83,20 @@ struct SelectAccountView: View {
 }
 
 private struct previewWrapper: View {
+    
     init(_ mockDataType: MockDataType = .normal, local: String = Previews.localeES_CR) {
-        UserDefaultsManager.defaultAccountID = MockCDConstants.mainAccountID
+        let viewContext = MockDataType.normal.viewContext
+        self.coreDataObserver = CoreDataObserver(viewContext: viewContext)
+
+        _accountManager = State(initialValue: AccountManager(viewContext: viewContext, coreDataObserver: coreDataObserver))
         
-        _accountManager = State(initialValue: AccountManager(viewContext: mockDataType.viewContext))
         self.local = local
     }
     
-    var local: String
+    private let coreDataObserver: CoreDataObserver
+    @State private var accountManager: AccountManager
     
-    @State var accountManager: AccountManager
+    var local: String
     @State var show: Bool = false
     @State var model = AccountModel()
     

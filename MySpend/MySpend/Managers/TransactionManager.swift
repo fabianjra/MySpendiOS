@@ -18,10 +18,10 @@ final class TransactionManager {
     
     // MARK: - OBSERVABLES
     
-    private var viewContextObserver: AnyCancellable?
+    private var observer: AnyCancellable?
     private let viewContext: NSManagedObjectContext
     
-    init(viewContext: NSManagedObjectContext) {
+    init(viewContext: NSManagedObjectContext, coreDataObserver: CoreDataObserver) {
         self.viewContext = viewContext
         self.coreDataManager = TransactionCoreDataManager(viewContext)
         
@@ -29,7 +29,29 @@ final class TransactionManager {
             await refreshTransactions()
         }
         
-        startObserveViewContextChanges()
+        /**
+         TransactionModel contiene información de las relaciones con CategoryModel y AccountModel.
+
+         Cuando se modifica el nombre de una categoría:
+         1. Core Data actualiza la entidad Category.
+         2. CoreDataObserver publica el cambio de Category.
+         3. TransactionManager recibe el evento.
+         4. refreshTransactions() vuelve a construir los modelos con el nombre actualizado.
+         
+         Lo mismo ocurrirá cuando se modifique una cuenta.
+         
+         La función isDisjoint(with:) comprueba si dos colecciones no tienen elementos en común.
+         Al negarla con !, permites continuar cuando cambie cualquiera de las tres entidades.
+         */
+        observer = coreDataObserver.changes
+            .filter { entityNames in
+                !entityNames.isDisjoint(with: [Transaction.entityName, Category.entityName, Account.entityName])
+            }
+            .sink { [weak self] _ in
+                Task { @MainActor in
+                    await self?.refreshTransactions()
+                }
+            }
     }
     
     /**
@@ -69,20 +91,20 @@ final class TransactionManager {
      
      Importante: el evento de merge no equivale necesariamente a un nuevo guardado del viewContext; indica que ese contexto incorporó cambios externos. No es necesario agregar este observador si tus operaciones actuales siempre se guardan directamente en viewContext.
      */
-    private func startObserveViewContextChanges() {
-        guard viewContextObserver == nil else { return }
-        
-        viewContextObserver = NotificationCenter.default
-            //.publisher(for: .NSManagedObjectContextObjectsDidChange, object: viewContext)
-            .publisher(for: .NSManagedObjectContextDidSave, object: viewContext) //Escucha solamente cambios que se guardan.
-            .debounce(for: .milliseconds(100), scheduler: RunLoop.main)
-            .sink { [weak self] _ in
-                
-                Task { @MainActor in
-                    await self?.refreshTransactions()
-                }
-            }
-    }
+//    private func startObserveViewContextChanges() {
+//        guard viewContextObserver == nil else { return }
+//        
+//        viewContextObserver = NotificationCenter.default
+//            //.publisher(for: .NSManagedObjectContextObjectsDidChange, object: viewContext)
+//            .publisher(for: .NSManagedObjectContextDidSave, object: viewContext) //Escucha solamente cambios que se guardan.
+//            .debounce(for: .milliseconds(100), scheduler: RunLoop.main)
+//            .sink { [weak self] _ in
+//                
+//                Task { @MainActor in
+//                    await self?.refreshTransactions()
+//                }
+//            }
+//    }
     
     
     // MARK: - ORDENAMIENTO

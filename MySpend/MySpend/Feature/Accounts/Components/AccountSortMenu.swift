@@ -55,8 +55,14 @@ struct AccountSortMenu: View {
 }
 
 #Preview {
-    @Previewable @State var manager = AccountManager(viewContext: MockDataType.normal.viewContext)
+    
+    @Previewable @State var dependencies = {
+        let viewContext = MockDataType.normal.viewContext
+        let observer = CoreDataObserver(viewContext: viewContext)
+        
+        return AccountManager(viewContext: viewContext, coreDataObserver: observer)
+    }()
     
     AccountSortMenu()
-        .environment(manager)
+        .environment(dependencies)
 }

@@ -330,9 +330,18 @@ struct TransactionForm: View {
 
 #Preview(Previews.localeES_CR) {
     
-    @Previewable @State var accountManager = AccountManager(viewContext: MockDataType.normal.viewContext)
-    @Previewable @State var categoryManager = CategoryManager(viewContext: MockDataType.normal.viewContext)
+    @Previewable @State var accountManager = {
+        let viewContext = MockDataType.normal.viewContext
+        let observer = CoreDataObserver(viewContext: viewContext)
+        return AccountManager(viewContext: viewContext, coreDataObserver: observer)
+    }()
     
+    @Previewable @State var categoryManager = {
+        let viewContext = MockDataType.normal.viewContext
+        let observer = CoreDataObserver(viewContext: viewContext)
+        return CategoryManager(viewContext: viewContext, coreDataObserver: observer)
+    }()
+
     @Previewable @State var currencyManager = CurrencyManager.shared
     
     @Previewable @State var transaction = TransactionModel()
@@ -348,8 +357,17 @@ struct TransactionForm: View {
 
 #Preview(Previews.localeEN) {
     
-    @Previewable @State var accountManager = AccountManager(viewContext: MockDataType.normal.viewContext)
-    @Previewable @State var categoryManager = CategoryManager(viewContext: MockDataType.normal.viewContext)
+    @Previewable @State var accountManager = {
+        let viewContext = MockDataType.normal.viewContext
+        let observer = CoreDataObserver(viewContext: viewContext)
+        return AccountManager(viewContext: viewContext, coreDataObserver: observer)
+    }()
+    
+    @Previewable @State var categoryManager = {
+        let viewContext = MockDataType.normal.viewContext
+        let observer = CoreDataObserver(viewContext: viewContext)
+        return CategoryManager(viewContext: viewContext, coreDataObserver: observer)
+    }()
     
     @Previewable @State var currencyManager = CurrencyManager.shared
     

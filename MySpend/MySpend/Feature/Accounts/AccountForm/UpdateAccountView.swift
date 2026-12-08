@@ -91,7 +91,14 @@ struct UpdateAccountView: View {
 
 private struct PreviewWrapper: View {
     
-    @State var accountManager = AccountManager(viewContext: MockDataType.normal.viewContext)
+    init() {
+        let viewContext = MockDataType.normal.viewContext
+        let coreDataObserver = CoreDataObserver(viewContext: viewContext)
+
+        _accountManager = State(initialValue: AccountManager(viewContext: viewContext, coreDataObserver: coreDataObserver))
+    }
+    
+    @State private var accountManager: AccountManager
     @State var account = AccountModel()
     @State var isPresented: Bool = false
     

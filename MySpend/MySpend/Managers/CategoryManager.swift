@@ -18,18 +18,24 @@ final class CategoryManager {
     
     // MARK: OBSERVABLES
     
-    private var viewContextObserver: AnyCancellable?
+    private var observer: AnyCancellable?
     private let viewContext: NSManagedObjectContext
     
-    init(viewContext: NSManagedObjectContext) {
+    init(viewContext: NSManagedObjectContext, coreDataObserver: CoreDataObserver) {
         self.viewContext = viewContext
         self.coreDataManager = CategoryCoreDataManager(viewContext)
         
         Task {
             await refreshCategories()
         }
-            
-        startObserveViewContextChanges()
+        
+        observer = coreDataObserver.changes
+            .filter { $0.contains(Category.entityName) }
+            .sink { [weak self] _ in
+                Task { @MainActor in
+                    await self?.refreshCategories()
+                }
+            }
     }
     
     private func refreshCategories() async {
@@ -38,20 +44,6 @@ final class CategoryManager {
         } catch {
             Logger.exception(error, type: .CoreData)
         }
-    }
-    
-    private func startObserveViewContextChanges() {
-        guard viewContextObserver == nil else { return } // Evita suscribirse dos veces
-        
-        viewContextObserver = NotificationCenter.default
-            .publisher(for: .NSManagedObjectContextObjectsDidChange, object: viewContext)
-            .debounce(for: .milliseconds(100), scheduler: RunLoop.main) // Evita multiples llamados
-            .sink { [weak self] _ in
-                
-                Task { @MainActor in
-                    await self?.refreshCategories()
-                }
-            }
     }
     
     

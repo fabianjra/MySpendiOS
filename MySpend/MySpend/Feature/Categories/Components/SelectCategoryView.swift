@@ -128,13 +128,15 @@ struct SelectCategoryView: View {
 
 private struct previewWrapper: View {
     init(_ mockDataType: MockDataType = .normal, local: String = Previews.localeES_CR) {
-        _categoryManager = State(initialValue: CategoryManager(viewContext: mockDataType.viewContext))
+        let coreDataObserver = CoreDataObserver(viewContext: mockDataType.viewContext)
+        
+        _categoryManager = State(initialValue: CategoryManager(viewContext: mockDataType.viewContext, coreDataObserver: coreDataObserver))
         self.local = local
     }
     
     var local: String
     
-    @State var categoryManager = CategoryManager(viewContext: MockDataType.normal.viewContext)
+    @State var categoryManager: CategoryManager
     
     @State var model = CategoryModel()
     @State var type = CategoryType.expense

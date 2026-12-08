@@ -65,12 +65,25 @@ struct CreateTransactionView: View {
 
 #Preview(Previews.localeES) {
     
-    @Previewable @State var transactionManager = TransactionManager(viewContext: MockDataType.normal.viewContext)
-    @Previewable @State var accountManager = AccountManager(viewContext: MockDataType.normal.viewContext)
-    @Previewable @State var categoryManager = CategoryManager(viewContext: MockDataType.normal.viewContext)
+    @Previewable @State var transactionManager = {
+        let viewContext = MockDataType.normal.viewContext
+        let observer = CoreDataObserver(viewContext: viewContext)
+        return TransactionManager(viewContext: viewContext, coreDataObserver: observer)
+    }()
+    
+    @Previewable @State var accountManager = {
+        let viewContext = MockDataType.normal.viewContext
+        let observer = CoreDataObserver(viewContext: viewContext)
+        return AccountManager(viewContext: viewContext, coreDataObserver: observer)
+    }()
+    
+    @Previewable @State var categoryManager = {
+        let viewContext = MockDataType.normal.viewContext
+        let observer = CoreDataObserver(viewContext: viewContext)
+        return CategoryManager(viewContext: viewContext, coreDataObserver: observer)
+    }()
     
     @Previewable @State var currencyManager = CurrencyManager.shared
-    
     @Previewable @State var selectedDate = Date.now
     
     NavigationStack {

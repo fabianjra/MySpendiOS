@@ -30,11 +30,13 @@ final class UserManager {
         }
         
         observer = coreDataObserver.changes
-            .sink { [weak self] in
+            .filter { $0.contains(User.entityName) }
+            .sink { [weak self] _ in
                 Task { @MainActor in
                     await self?.refreshUsers()
                 }
             }
+        
     }
     
     private func refreshUsers() async {

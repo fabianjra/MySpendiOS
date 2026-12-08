@@ -89,22 +89,32 @@ struct OnBoardingAccountView: View {
 
 #Preview(Previews.localeES) {
     
-    @Previewable @State var previewAccountManager = AccountManager(viewContext: MockDataType.normal.viewContext)
+    @Previewable @State var dependencies = {
+        let viewContext = MockDataType.normal.viewContext
+        let observer = CoreDataObserver(viewContext: viewContext)
+        
+        return AccountManager(viewContext: viewContext, coreDataObserver: observer)
+    }()
     
     NavigationStack {
         OnBoardingAccountView()
     }
-    .environment(previewAccountManager)
+    .environment(dependencies)
     .environment(\.locale, .init(identifier: Previews.localeES))
 }
 
 #Preview(Previews.localeEN) {
     
-    @Previewable @State var previewAccountManager = AccountManager(viewContext: MockDataType.normal.viewContext)
+    @Previewable @State var dependencies = {
+        let viewContext = MockDataType.normal.viewContext
+        let observer = CoreDataObserver(viewContext: viewContext)
+        
+        return AccountManager(viewContext: viewContext, coreDataObserver: observer)
+    }()
     
     NavigationStack {
         OnBoardingAccountView()
     }
-    .environment(previewAccountManager)
+    .environment(dependencies)
     .environment(\.locale, .init(identifier: Previews.localeEN))
 }

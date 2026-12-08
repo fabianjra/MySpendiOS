@@ -99,8 +99,11 @@ struct FilterTransactionsToolbarBottom: ToolbarContent {
 
 private struct PreviewWrapper: View {
     init(_ mockDataType: MockDataType = .normal, isFilterActive: Bool = false) {
-        _transactionManager = State(initialValue: TransactionManager(viewContext: mockDataType.viewContext))
-        _accountManager = State(initialValue: AccountManager(viewContext: mockDataType.viewContext))
+        
+        let coreDataObserver = CoreDataObserver(viewContext: mockDataType.viewContext)
+        
+        _transactionManager = State(initialValue: TransactionManager(viewContext: mockDataType.viewContext, coreDataObserver: coreDataObserver))
+        _accountManager = State(initialValue: AccountManager(viewContext: mockDataType.viewContext, coreDataObserver: coreDataObserver))
         
         transactionManager.isFilterActive = isFilterActive
     }

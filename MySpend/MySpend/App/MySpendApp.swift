@@ -37,15 +37,30 @@ struct MySpendApp: App {
     //}
 
     private let persistenceController = PersistenceController.shared
+    private let coreDataObserver: CoreDataObserver
     
-    @State private var transactionManager = TransactionManager(viewContext: PersistenceController.shared.container.viewContext)
-    @State private var accountManager = AccountManager(viewContext: PersistenceController.shared.container.viewContext)
-    @State private var categoryManager = CategoryManager(viewContext: PersistenceController.shared.container.viewContext)
+    @State private var userManager: UserManager
+    @State private var accountManager: AccountManager
+    @State private var categoryManager: CategoryManager
+    @State private var transactionManager: TransactionManager
+    
+    init() {
+        let viewContext = PersistenceController.shared.container.viewContext
+        let observer = CoreDataObserver(viewContext: viewContext)
+        
+        self.coreDataObserver = observer
+        
+        _userManager = State(initialValue: UserManager(viewContext: viewContext, coreDataObserver: observer))
+        _accountManager = State(initialValue: AccountManager(viewContext: viewContext, coreDataObserver: observer))
+        _categoryManager = State(initialValue: CategoryManager(viewContext: viewContext, coreDataObserver: observer))
+        _transactionManager = State(initialValue: TransactionManager(viewContext: viewContext, coreDataObserver: observer))
+    }
     
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(\.managedObjectContext, persistenceController.container.viewContext)
+                .environment(userManager)
                 .environment(transactionManager)
                 .environment(accountManager)
                 .environment(categoryManager)

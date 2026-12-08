@@ -55,8 +55,13 @@ struct CategorySortMenu: View {
 }
 
 #Preview {
-    @Previewable @State var manager = CategoryManager(viewContext: MockDataType.normal.viewContext)
+    @Previewable @State var dependencies = {
+        let viewContext = MockDataType.normal.viewContext
+        let observer = CoreDataObserver(viewContext: viewContext)
+        
+        return CategoryManager(viewContext: viewContext, coreDataObserver: observer)
+    }()
     
     CategorySortMenu()
-        .environment(manager)
+        .environment(dependencies)
 }
