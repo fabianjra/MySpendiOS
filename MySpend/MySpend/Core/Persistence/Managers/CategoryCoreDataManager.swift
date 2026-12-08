@@ -183,6 +183,7 @@ struct CategoryCoreDataManager {
             return entity
         }
         
+        //TODO: Deberia lanzar error en lugar de crear un nuevo objeto, ya que podria provocar inconsistencias.
         let entity = createCategoryEntity(from: model, viewContext: viewContextArg)
         return entity
     }
@@ -196,6 +197,7 @@ struct CategoryCoreDataManager {
         entity.id            = model.id
         
         entity.dateLastUsed  = model.dateLastUsed
+        entity.usageCount    = Int64(model.usageCount)
         entity.icon          = model.icon
         entity.name          = model.name
         entity.type          = model.type.rawValue

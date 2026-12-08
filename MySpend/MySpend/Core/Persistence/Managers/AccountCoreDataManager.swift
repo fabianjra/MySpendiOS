@@ -165,6 +165,7 @@ struct AccountCoreDataManager {
             return entity
         }
         
+        //TODO: Deberia lanzar error en lugar de crear un nuevo objeto, ya que podria provocar inconsistencias.
         let entity = createAccountEntity(from: model, viewContext: viewContextArg)
         return entity
     }
@@ -177,6 +178,7 @@ struct AccountCoreDataManager {
         
         entity.icon          = model.icon
         entity.name          = model.name
+        entity.currencyCode  = model.currencyCode
         
         //viewContext.processPendingChanges() // No se deben procesar porque se encuentra dentro de un llamado "perform"
         return entity
