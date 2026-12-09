@@ -38,15 +38,9 @@ struct TransactionHistoryView: View {
         VStack {
             DateTimeNavigatorView(dateTimeInterval: $dateTimeInterval, selectedDate: $selectedDate)
                 .padding(.horizontal)
-                .padding(.bottom)
                 .disabled(isEditing)
             
-            totalBalance
-                .padding(.horizontal)
-            
             transactionsList
-            
-            
         }
         .navigationTitle(
             viewModel.selectedTransactions.isEmpty ?
@@ -115,6 +109,10 @@ struct TransactionHistoryView: View {
                 .listRowBackground(Color.clear)
                 
             } else {
+                Section(.transactionsSummary) {
+                    totalBalance
+                }
+                
                 if transactionManager.sortSelection.sortBy == .dateTransaction {
                     ForEach(groupedTransactions, id: \.date) { group in
                         transactionRow(group.transactions, groupDate: group.date)
@@ -323,7 +321,7 @@ struct TransactionHistoryView: View {
     }
     
     private var totalBalance: some View {
-        HStack(spacing: .zero) {
+        HStack {
             let totals = filteredTransactions.calculateTotals()
             
             VStack(alignment: .leading) {
@@ -344,7 +342,6 @@ struct TransactionHistoryView: View {
                 .padding(.horizontal)
             
             VStack(alignment: .leading) {
-                
                 Text(.categoryTypeExpenses)
                     .font(.callout.weight(.light))
                     .foregroundStyle(Color.secondary)
@@ -357,10 +354,11 @@ struct TransactionHistoryView: View {
             .fontDesign(.rounded)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding()
-        .background(Color.backgroundBottom)
-        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .listRowBackground(Color.backgroundBottom)
+        //.fixedSize(horizontal: false, vertical: true)
+        //.padding()
+        //.background(Color.backgroundBottom)
+        //.clipShape(RoundedRectangle(cornerRadius: 24))
     }
     
     @ToolbarContentBuilder
